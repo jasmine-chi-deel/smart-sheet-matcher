@@ -1,336 +1,427 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Smart Sheet Matcher</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>W/C Liability Flag Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,sans-serif;background:#f3f4f6;min-height:100vh;padding:32px 16px}
-  .card{background:white;border:1px solid #e5e7eb;border-radius:12px;padding:24px;margin-bottom:16px}
-  .btn{padding:12px 20px;border-radius:10px;border:none;font-weight:600;font-size:15px;cursor:pointer;transition:opacity .2s}
-  .btn:disabled{background:#e5e7eb!important;color:#9ca3af!important;cursor:not-allowed}
-  .btn-primary{background:#6366f1;color:white;width:100%}
-  .btn-green{background:#059669;color:white}
-  .btn-outline{background:white;border:1px solid #d1d5db!important;color:#374151}
-  select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #d1d5db;font-size:14px;background:white}
-  label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .dropzone{border:2px dashed #d1d5db;border-radius:12px;padding:24px;text-align:center;cursor:pointer;background:#f9fafb;transition:all .2s}
-  .dropzone.active{border-color:#6366f1;background:#eef2ff}
-  .dropzone .icon{font-size:32px;margin-bottom:8px}
-  .dropzone .title{font-weight:600;color:#374151}
-  .dropzone .sub{color:#9ca3af;font-size:13px;margin-top:4px}
-  .stat{border-radius:10px;padding:16px;text-align:center}
-  .stat .num{font-size:28px;font-weight:700}
-  .stat .lbl{font-size:12px;margin-top:2px}
-  .alert{border-radius:8px;padding:10px 14px;font-size:14px;margin-bottom:16px}
-  .alert-err{background:#fef2f2;border:1px solid #fca5a5;color:#dc2626}
-  .alert-info{background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13px}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th{padding:8px 12px;text-align:left;font-weight:600;color:#374151;background:#f3f4f6;white-space:nowrap;position:sticky;top:0}
-  td{padding:7px 12px;color:#374151;border-top:1px solid #f3f4f6}
-  tr:nth-child(even) td{background:#fafafa}
-  .scroll{overflow-x:auto;max-height:300px;overflow-y:auto}
-  .steps{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:32px}
-  .step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:#e5e7eb;color:#9ca3af}
-  .step-dot.on{background:#6366f1;color:white}
-  .step-lbl{font-size:13px;color:#9ca3af}
-  .step-lbl.on{color:#4f46e5;font-weight:600}
-  .step-line{width:24px;height:2px;background:#e5e7eb}
-  .unmatched-box{background:#fffbeb;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}
-  .unmatched-box.red{background:#fef2f2}
-  .unmatched-hdr{padding:10px 14px;font-weight:600;font-size:13px;border-bottom:1px solid #e5e7eb}
-  .unmatched-list{max-height:180px;overflow-y:auto;padding:8px 14px}
-  .unmatched-item{font-size:13px;color:#374151;padding:3px 0;border-bottom:1px solid #f3f4f6}
-  .row-btns{display:flex;gap:10px;margin-top:4px}
-  h1{font-size:28px;font-weight:700;color:#111827}
-  .center{text-align:center}
-  .sub-title{color:#6b7280;margin-top:6px}
-  .tbl-hdr{padding:12px 16px;background:#f9fafb;border-bottom:1px solid #e5e7eb;font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center}
-  .btn-sm{padding:6px 12px;border-radius:7px;border:none;background:#6366f1;color:white;font-weight:600;font-size:12px;cursor:pointer}
+  :root {
+    --purple-light: #C4B1F9; --blue-light: #B1D8FC; --yellow: #FFCF25;
+    --purple-dark: #5938B7; --blue-dark: #00499D; --orange: #ED5E2A;
+    --bg: #0D0D12; --surface: #16161E; --surface2: #1E1E2A;
+    --border: rgba(255,255,255,0.07); --text: #F0EEF8; --text-muted: #7A788A;
+    --font-display: 'Syne', sans-serif; --font-body: 'DM Sans', sans-serif; --font-mono: 'DM Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(89,56,183,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(89,56,183,0.04) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; z-index: 0; }
+  .glow { position: fixed; width: 600px; height: 600px; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
+  .glow-1 { background: rgba(89,56,183,0.12); top: -200px; right: -100px; }
+  .glow-2 { background: rgba(0,73,157,0.10); bottom: -100px; left: -100px; }
+  .container { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 32px 64px; }
+  header { padding: 48px 0 40px; border-bottom: 1px solid var(--border); margin-bottom: 40px; }
+  .logo-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(196,177,249,0.1); border: 1px solid rgba(196,177,249,0.2); border-radius: 20px; padding: 4px 12px; font-family: var(--font-mono); font-size: 11px; color: var(--purple-light); letter-spacing: 0.08em; text-transform: uppercase; width: fit-content; margin-bottom: 12px; }
+  .logo-badge::before { content: '●'; font-size: 8px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  h1 { font-family: var(--font-display); font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+  h1 span { color: var(--purple-light); }
+  .subtitle { font-size: 14px; color: var(--text-muted); font-weight: 300; margin-top: 6px; }
+  .upload-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px; }
+  .upload-card { border: 1.5px dashed rgba(196,177,249,0.2); border-radius: 16px; padding: 32px 24px; text-align: center; cursor: pointer; transition: all 0.2s; background: rgba(196,177,249,0.02); position: relative; }
+  .upload-card:hover, .upload-card.drag-over { border-color: var(--purple-light); background: rgba(196,177,249,0.06); }
+  .upload-card.loaded { border-color: rgba(100,220,130,0.4); border-style: solid; background: rgba(100,220,130,0.04); cursor: default; }
+  .upload-card.loaded:hover { border-color: rgba(100,220,130,0.5); background: rgba(100,220,130,0.07); }
+  .step-num { position: absolute; top: 14px; left: 14px; width: 22px; height: 22px; border-radius: 50%; background: rgba(196,177,249,0.15); border: 1px solid rgba(196,177,249,0.25); font-family: var(--font-mono); font-size: 11px; color: var(--purple-light); display: flex; align-items: center; justify-content: center; font-weight: 500; }
+  .upload-card.loaded .step-num { background: rgba(100,220,130,0.15); border-color: rgba(100,220,130,0.3); color: #64dc82; }
+  .upload-icon { font-size: 28px; margin-bottom: 12px; }
+  .upload-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .upload-sub { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .upload-sub strong { color: var(--purple-light); }
+  .upload-card.loaded .upload-sub { color: #64dc82; }
+  .file-input { display: none; }
+  .run-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px; background: linear-gradient(135deg, var(--purple-dark), var(--blue-dark)); border: none; border-radius: 12px; color: #fff; font-family: var(--font-display); font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; margin-bottom: 40px; opacity: 0.35; pointer-events: none; }
+  .run-btn.ready { opacity: 1; pointer-events: all; }
+  .run-btn.ready:hover { opacity: 0.9; }
+  .processing { display: none; text-align: center; padding: 48px 0; }
+  .spinner { width: 40px; height: 40px; border: 2px solid var(--border); border-top-color: var(--purple-light); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .results { display: none; }
+  .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; position: relative; overflow: hidden; }
+  .card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; border-radius: 14px 14px 0 0; }
+  .card.c1::after { background: var(--orange); } .card.c2::after { background: var(--yellow); } .card.c3::after { background: var(--purple-light); } .card.c4::after { background: var(--blue-light); }
+  .card-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--font-mono); margin-bottom: 10px; }
+  .card-value { font-family: var(--font-display); font-size: 30px; font-weight: 800; line-height: 1; }
+  .card.c1 .card-value { color: var(--orange); } .card.c2 .card-value { color: var(--yellow); } .card.c3 .card-value { color: var(--purple-light); } .card.c4 .card-value { color: var(--blue-light); }
+  .card-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+  .rules-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; margin-bottom: 32px; display: flex; gap: 32px; flex-wrap: wrap; }
+  .rule-item { display: flex; flex-direction: column; gap: 4px; }
+  .rule-label { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; }
+  .rule-value { font-size: 13px; color: var(--text); font-weight: 500; }
+  .rule-value code { font-family: var(--font-mono); background: var(--surface2); padding: 1px 6px; border-radius: 4px; font-size: 12px; color: var(--purple-light); }
+  .tabs-row { display: flex; gap: 4px; margin-bottom: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px; width: fit-content; }
+  .tab-btn { padding: 8px 20px; border-radius: 9px; border: none; background: transparent; color: var(--text-muted); font-family: var(--font-body); font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 8px; }
+  .tab-btn .count { background: var(--surface2); border-radius: 20px; padding: 1px 7px; font-size: 11px; font-family: var(--font-mono); }
+  .tab-btn.active { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .tab-btn.active.t1 .count { background: rgba(237,94,42,0.2); color: var(--orange); }
+  .tab-btn.active.t2 .count { background: rgba(255,207,37,0.15); color: var(--yellow); }
+  .controls-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .search-wrap { position: relative; flex: 1; max-width: 360px; }
+  .search-wrap::before { content: '⌕'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 16px; pointer-events: none; }
+  .search-input { width: 100%; padding: 8px 12px 8px 34px; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; color: var(--text); font-family: var(--font-body); font-size: 13px; outline: none; transition: border-color 0.15s; }
+  .search-input:focus { border-color: rgba(196,177,249,0.4); }
+  .search-input::placeholder { color: var(--text-muted); }
+  .export-btn { padding: 8px 16px; background: rgba(196,177,249,0.1); border: 1px solid rgba(196,177,249,0.2); border-radius: 9px; color: var(--purple-light); font-family: var(--font-body); font-size: 13px; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .export-btn:hover { background: rgba(196,177,249,0.18); }
+  .row-count { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); margin-left: auto; }
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { padding: 12px 16px; text-align: left; font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; background: var(--surface2); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  thead th.sortable { cursor: pointer; user-select: none; }
+  thead th.sortable:hover { color: var(--text); }
+  thead th.sort-asc .sort-icon::after { content: ' ↑'; color: var(--purple-light); }
+  thead th.sort-desc .sort-icon::after { content: ' ↓'; color: var(--purple-light); }
+  thead th:not(.sort-asc):not(.sort-desc) .sort-icon::after { content: ' ↕'; opacity: 0.4; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.025); }
+  tbody td { padding: 11px 16px; vertical-align: middle; }
+  .mono-cell { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+  .name-cell { font-weight: 500; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; font-family: var(--font-mono); white-space: nowrap; }
+  .badge::before { content: '●'; font-size: 7px; }
+  .badge-carveout { background: rgba(237,94,42,0.12); color: var(--orange); border: 1px solid rgba(237,94,42,0.2); }
+  .badge-zero { background: rgba(255,207,37,0.1); color: var(--yellow); border: 1px solid rgba(255,207,37,0.2); }
+  .badge-critical { background: rgba(237,94,42,0.12); color: var(--orange); border: 1px solid rgba(237,94,42,0.2); }
+  .empty-state { text-align: center; padding: 48px; color: var(--text-muted); font-size: 13px; }
+  .empty-state .icon { font-size: 28px; margin-bottom: 10px; }
+  .panel { display: none; } .panel.active { display: block; }
+  footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
+  .fade-in { animation: fadeIn 0.3s ease forwards; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 768px) { .upload-steps { grid-template-columns: 1fr; } .summary-grid { grid-template-columns: repeat(2, 1fr); } h1 { font-size: 24px; } }
 </style>
 </head>
 <body>
-<div style="max-width:780px;margin:0 auto">
-  <div class="center" style="margin-bottom:32px">
-    <h1>🔗 Smart Sheet Matcher</h1>
-    <p class="sub-title">AI-powered fuzzy matching for company names across two spreadsheets</p>
-  </div>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<div class="container">
+  <header>
+    <div class="logo-badge">Workers' Comp · Liability Tool</div>
+    <h1>W/C Liability <span>Flag Tool</span></h1>
+    <p class="subtitle">Automated detection of billing issues across Carveout &amp; Zurich policies</p>
+  </header>
 
-  <div class="steps" id="steps"></div>
-  <div id="error-box" class="alert alert-err" style="display:none"></div>
-  <div id="app"></div>
-</div>
-
-<script>
-const MODEL = "claude-sonnet-4-20250514";
-let state = {
-  step: "upload", // upload | config | results
-  sheet1: null, sheet2: null,
-  file1: "", file2: "",
-  nameCol1: "", nameCol2: "",
-  idCol1: "", idCol2: "",
-  matches: [], unmatched1: [], unmatched2: [],
-  loading: false, progress: ""
-};
-
-function setState(patch) { Object.assign(state, patch); render(); }
-function showError(msg) {
-  const el = document.getElementById("error-box");
-  if (msg) { el.textContent = "⚠️ " + msg; el.style.display = "block"; }
-  else { el.style.display = "none"; }
-}
-
-function parseFile(file) {
-  return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = e => {
-      try {
-        const wb = XLSX.read(e.target.result, { type: "binary" });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        res(XLSX.utils.sheet_to_json(ws, { defval: "" }));
-      } catch(err) { rej(err); }
-    };
-    r.onerror = rej;
-    r.readAsBinaryString(file);
-  });
-}
-
-function downloadCSV(rows, filename) {
-  if (!rows.length) return;
-  const hdrs = Object.keys(rows[0]);
-  const csv = [hdrs.join(","), ...rows.map(r =>
-    hdrs.map(h => `"${String(r[h]??"").replace(/"/g,'""')}"`).join(",")
-  )].join("\n");
-  const blob = new Blob([csv], { type: "text/csv" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 100);
-}
-
-function safeParseJSON(text) {
-  const clean = text.replace(/```json|```/g,"").trim();
-  try { return JSON.parse(clean); } catch {}
-  const last = clean.lastIndexOf("}");
-  if (last === -1) return [];
-  const trimmed = clean.slice(0, last+1) + "]";
-  const start = trimmed.indexOf("[");
-  if (start === -1) return [];
-  try { return JSON.parse(trimmed.slice(start)); } catch {}
-  return [];
-}
-
-async function matchBatch(batchA, listB) {
-  const prompt = `You are a data matching assistant. Match company names from List A to the best candidate in List B.
-Account for: LLC/Inc/Ltd/Corp/Co suffixes, punctuation, abbreviations, extra words, capitalization.
-
-List A:
-${batchA.map((n,i)=>`${i+1}. ${n}`).join("\n")}
-
-List B:
-${listB.map((n,i)=>`${i+1}. ${n}`).join("\n")}
-
-Rules:
-- Only match if confidence >= 0.7
-- Return ONLY a valid JSON array, no markdown, no explanation
-- Format: [{"a":"exact name from A","b":"exact name from B","confidence":0.95}]
-- If no match found for a name, omit it`;
-
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 4000, messages: [{ role:"user", content: prompt }] })
-  });
-  if (!res.ok) throw new Error("API error: " + res.status);
-  const data = await res.json();
-  const text = data.content?.find(c=>c.type==="text")?.text || "[]";
-  return safeParseJSON(text);
-}
-
-async function runMatching() {
-  setState({ loading: true, progress: "Preparing data..." });
-  showError("");
-
-  const { sheet1, sheet2, nameCol1, nameCol2, idCol1, idCol2 } = state;
-  const names1 = [...new Set(sheet1.map(r=>r[nameCol1]).filter(Boolean))];
-  const names2 = [...new Set(sheet2.map(r=>r[nameCol2]).filter(Boolean))];
-  const id1Map = {}, id2Map = {};
-  if (idCol1) sheet1.forEach(r => { if(r[nameCol1]) id1Map[r[nameCol1]] = r[idCol1]; });
-  if (idCol2) sheet2.forEach(r => { if(r[nameCol2]) id2Map[r[nameCol2]] = r[idCol2]; });
-
-  const BATCH = 25;
-  const allMatches = [], matchedNames2 = new Set();
-  let failed = 0;
-
-  for (let i = 0; i < names1.length; i += BATCH) {
-    const batch = names1.slice(i, i+BATCH);
-    setState({ progress: `Matching ${Math.min(i+BATCH, names1.length)} / ${names1.length}...` });
-    try {
-      const parsed = await matchBatch(batch, names2);
-      for (const m of parsed) {
-        if (m.a && m.b) {
-          const row = { [`Sheet1_${nameCol1}`]: m.a };
-          if (idCol1) row[`Sheet1_${idCol1}`] = id1Map[m.a] ?? "";
-          row[`Sheet2_${nameCol2}`] = m.b;
-          if (idCol2) row[`Sheet2_${idCol2}`] = id2Map[m.b] ?? "";
-          row["Confidence"] = Math.round(m.confidence*100) + "%";
-          allMatches.push(row);
-          matchedNames2.add(m.b);
-        }
-      }
-    } catch(e) { failed++; console.warn("Batch failed:", e.message); }
-  }
-
-  if (failed > 0 && allMatches.length === 0) {
-    showError(`All ${failed} batches failed. Check your API key and try again.`);
-    setState({ loading: false });
-    return;
-  }
-
-  const matchedNames1 = new Set(allMatches.map(m => m[`Sheet1_${nameCol1}`]));
-  setState({
-    loading: false, step: "results",
-    matches: allMatches,
-    unmatched1: names1.filter(n => !matchedNames1.has(n)),
-    unmatched2: names2.filter(n => !matchedNames2.has(n))
-  });
-}
-
-// ---- RENDER ----
-function renderSteps() {
-  const s = state.step;
-  const steps = [["1","Upload","upload"],["2","Configure","config"],["3","Results","results"]];
-  const order = ["upload","config","results"];
-  const cur = order.indexOf(s);
-  document.getElementById("steps").innerHTML = steps.map(([num,lbl,key], i) => {
-    const on = i <= cur;
-    const done = i < cur;
-    return `<div class="step-dot ${on?"on":""}">${done?"✓":num}</div>
-    <span class="step-lbl ${on?"on":""}">${lbl}</span>
-    ${i<2?'<div class="step-line"></div>':''}`;
-  }).join("");
-}
-
-function colOptions(cols, val, includeNone) {
-  return (includeNone ? `<option value="">(none)</option>` : `<option value="">Select column...</option>`) +
-    cols.map(c => `<option value="${c}" ${val===c?"selected":""}>${c}</option>`).join("");
-}
-
-function renderUpload() {
-  const dz = (which) => {
-    const file = which===1 ? state.file1 : state.file2;
-    const rows = which===1 ? state.sheet1 : state.sheet2;
-    const active = !!file;
-    return `<div class="dropzone ${active?"active":""}" onclick="triggerFile(${which})" ondrop="handleDrop(event,${which})" ondragover="event.preventDefault()">
-      <input type="file" id="fi${which}" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFileInput(event,${which})"/>
-      <div class="icon">${active?"✅":"📂"}</div>
-      ${active
-        ? `<div class="title" style="color:#4f46e5">${file}</div><div class="sub">${rows?.length} rows loaded</div>`
-        : `<div class="title">Sheet ${which} ${which===1?"(Primary)":"(Secondary)"}</div><div class="sub">Drag & drop or click — .xlsx, .xls, .csv</div>`}
-    </div>`;
-  };
-  const ok = state.sheet1 && state.sheet2;
-  return `<div class="grid2" style="margin-bottom:24px">${dz(1)}${dz(2)}</div>
-    <button class="btn btn-primary" onclick="setState({step:'config'})" ${ok?"":"disabled"}>Continue to Configure →</button>`;
-}
-
-function renderConfig() {
-  const c1 = state.sheet1 ? Object.keys(state.sheet1[0]||{}) : [];
-  const c2 = state.sheet2 ? Object.keys(state.sheet2[0]||{}) : [];
-  const ok = state.nameCol1 && state.nameCol2;
-  const lbl = state.loading ? `⏳ ${state.progress}` : "🚀 Run AI Matching";
-  return `<div class="card">
-    <h3 style="margin-bottom:16px;font-weight:600">Column Mapping</h3>
-    <div class="grid2">
-      <div><label>Sheet 1 — Name Column *</label>
-        <select onchange="setState({nameCol1:this.value})">${colOptions(c1,state.nameCol1,false)}</select></div>
-      <div><label>Sheet 2 — Name Column *</label>
-        <select onchange="setState({nameCol2:this.value})">${colOptions(c2,state.nameCol2,false)}</select></div>
-      <div><label>Sheet 1 — ID Column (optional)</label>
-        <select onchange="setState({idCol1:this.value==='(none)'?'':this.value})">${colOptions(["(none)",...c1],state.idCol1||"(none)",false)}</select></div>
-      <div><label>Sheet 2 — ID Column (optional)</label>
-        <select onchange="setState({idCol2:this.value==='(none)'?'':this.value})">${colOptions(["(none)",...c2],state.idCol2||"(none)",false)}</select></div>
+  <div class="upload-steps">
+    <div class="upload-card" id="zone-wc" onclick="document.getElementById('input-wc').click()">
+      <div class="step-num">1</div>
+      <input class="file-input" type="file" id="input-wc" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+      <div class="upload-icon">📊</div>
+      <div class="upload-title">Workers' Comp Liability</div>
+      <p class="upload-sub">Drop or click to upload your <strong>.xlsx / .csv</strong> W/C Liability report</p>
+    </div>
+    <div class="upload-card" id="zone-inv" onclick="document.getElementById('input-inv').click()">
+      <div class="step-num">2</div>
+      <input class="file-input" type="file" id="input-inv" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+      <div class="upload-icon">🧾</div>
+      <div class="upload-title">Invoice Billing Report</div>
+      <p class="upload-sub">Drop or click to upload your <strong>.csv / .xlsx</strong> invoice report — only clients present here will be flagged</p>
     </div>
   </div>
-  <div class="alert alert-info" style="margin-bottom:16px">💡 Names are matched in batches of 25. ID columns are optional but help you VLOOKUP results back into your data.</div>
-  <div class="row-btns">
-    <button class="btn btn-outline" style="border:1px solid #d1d5db" onclick="setState({step:'upload'})">← Back</button>
-    <button class="btn btn-primary" onclick="runMatching()" ${ok&&!state.loading?"":"disabled"}>${lbl}</button>
-  </div>`;
+
+  <button class="run-btn" id="run-btn" onclick="runAnalysis()"><span>▶</span> Run analysis</button>
+
+  <div class="processing" id="processing">
+    <div class="spinner"></div>
+    <p style="color:var(--text-muted);font-size:14px">Analysing files…</p>
+  </div>
+
+  <div class="results" id="results">
+    <div class="rules-panel">
+      <div class="rule-item"><span class="rule-label">Excluded states</span><span class="rule-value"><code>WA</code> <code>OH</code> <code>ND</code> <code>WY</code></span></div>
+      <div class="rule-item"><span class="rule-label">Min base pay</span><span class="rule-value"><code>$500</code></span></div>
+      <div class="rule-item"><span class="rule-label">Issue 1 trigger</span><span class="rule-value">Carveout policy + Bill Amount &gt; $0</span></div>
+      <div class="rule-item"><span class="rule-label">Issue 2 trigger</span><span class="rule-value">Zurich + Ratio &lt; 1.1 (or zero bill, base pay ≥ $500)</span></div>
+      <div class="rule-item"><span class="rule-label">Invoice filter</span><span class="rule-value">Client must appear in invoice report (col D)</span></div>
+    </div>
+
+    <div class="summary-grid" id="summary-grid"></div>
+
+    <div class="tabs-row">
+      <button class="tab-btn active t1" onclick="switchTab('c')" id="tab-c">Issue 1 — Carveout billed <span class="count" id="count-c">0</span></button>
+      <button class="tab-btn t2" onclick="switchTab('z')" id="tab-z">Issue 2 — Zurich ratio &lt; 1.1 <span class="count" id="count-z">0</span></button>
+    </div>
+
+    <div class="panel active" id="panel-c">
+      <div class="controls-row">
+        <div class="search-wrap"><input class="search-input" id="search-c" placeholder="Search client, ID, or class code…" oninput="renderC()" /></div>
+        <button class="export-btn" onclick="exportCSV('c')">↓ Export CSV</button>
+        <span class="row-count" id="rc-count"></span>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th class="sortable" onclick="sortC('Client_ID')">Client ID<span class="sort-icon"></span></th>
+          <th class="sortable" onclick="sortC('Client_Name')">Client name<span class="sort-icon"></span></th>
+          <th>Policy</th>
+          <th class="sortable" onclick="sortC('WC_Class_Code')">Class code<span class="sort-icon"></span></th>
+          <th class="sortable" onclick="sortC('Total_Bill')">Total bill<span class="sort-icon"></span></th>
+          <th class="sortable" onclick="sortC('WC_Ratio')">W/C ratio<span class="sort-icon"></span></th>
+          <th>Issue type</th>
+        </tr></thead>
+        <tbody id="tbody-c"></tbody>
+      </table></div>
+    </div>
+
+    <div class="panel" id="panel-z">
+      <div class="controls-row">
+        <div class="search-wrap"><input class="search-input" id="search-z" placeholder="Search client, ID, or class code…" oninput="renderZ()" /></div>
+        <button class="export-btn" onclick="exportCSV('z')">↓ Export CSV</button>
+        <span class="row-count" id="rz-count"></span>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th class="sortable" onclick="sortZ('Client_ID')">Client ID<span class="sort-icon"></span></th>
+          <th class="sortable" onclick="sortZ('Client_Name')">Client name<span class="sort-icon"></span></th>
+          <th>Policy</th>
+          <th class="sortable" onclick="sortZ('WC_Class_Code')">Class code<span class="sort-icon"></span></th>
+          <th class="sortable" onclick="sortZ('Total_Bill')">Total bill<span class="sort-icon"></span></th>
+          <th class="sortable" onclick="sortZ('WC_Ratio')">W/C ratio<span class="sort-icon"></span></th>
+          <th>Issue type</th>
+        </tr></thead>
+        <tbody id="tbody-z"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>W/C Liability Flag Tool · Deel</span>
+    <span id="footer-info">No files loaded</span>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const EXCLUDE_STATES = ['WA.','OH.','ND.','WY.'];
+const MIN_BASE_PAY = 500;
+const ZURICH_THRESHOLD = 1.1;
+let wcFile = null, invFile = null;
+let dataC = [], dataZ = [];
+let sortStateC = { col: 'Total_Bill', dir: -1 };
+let sortStateZ = { col: 'WC_Ratio', dir: 1 };
+
+function setupZone(zoneId, inputId, onLoad) {
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag-over'); const f = e.dataTransfer.files[0]; if (f) onLoad(f, zone); });
+  input.addEventListener('change', e => { if (e.target.files[0]) onLoad(e.target.files[0], zone); });
 }
 
-function renderResults() {
-  const { matches, unmatched1, unmatched2, nameCol1, nameCol2 } = state;
-  const stats = `<div class="grid3" style="margin-bottom:20px">
-    <div class="stat" style="background:#d1fae5"><div class="num" style="color:#065f46">${matches.length}</div><div class="lbl" style="color:#065f46">Matched</div></div>
-    <div class="stat" style="background:#fef3c7"><div class="num" style="color:#92400e">${unmatched1.length}</div><div class="lbl" style="color:#92400e">Unmatched Sheet 1</div></div>
-    <div class="stat" style="background:#fee2e2"><div class="num" style="color:#991b1b">${unmatched2.length}</div><div class="lbl" style="color:#991b1b">Unmatched Sheet 2</div></div>
-  </div>`;
-
-  const hdrs = matches[0] ? Object.keys(matches[0]) : [];
-  const tableRows = matches.map((r,i)=>`<tr>${hdrs.map(h=>`<td>${r[h]??""}</td>`).join("")}</tr>`).join("");
-  const table = `<div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
-    <div class="tbl-hdr"><span>✅ Matched Pairs (${matches.length})</span>
-      <button class="btn-sm" onclick="downloadCSV(window._matches,'matched.csv')">⬇ Download CSV</button></div>
-    <div class="scroll"><table><thead><tr>${hdrs.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${tableRows}</tbody></table></div>
-  </div>`;
-
-  const unmGrid = (unmatched1.length > 0 || unmatched2.length > 0) ? `<div class="grid2" style="margin-bottom:16px">
-    ${unmatched1.length>0?`<div class="unmatched-box"><div class="unmatched-hdr">Unmatched in Sheet 1 (${unmatched1.length})</div>
-      <div class="unmatched-list">${unmatched1.map(n=>`<div class="unmatched-item">${n}</div>`).join("")}</div></div>`:""}
-    ${unmatched2.length>0?`<div class="unmatched-box red"><div class="unmatched-hdr">Unmatched in Sheet 2 (${unmatched2.length})</div>
-      <div class="unmatched-list">${unmatched2.map(n=>`<div class="unmatched-item">${n}</div>`).join("")}</div></div>`:""}
-  </div>` : "";
-
-  const btns = `<div class="row-btns">
-    <button class="btn btn-outline" style="border:1px solid #d1d5db" onclick="setState({step:'config',matches:[],unmatched1:[],unmatched2:[]})">← Reconfigure</button>
-    <button class="btn btn-green" style="flex:1" onclick="downloadCSV(window._matches,'matched.csv')">⬇ Download Matched CSV</button>
-  </div>`;
-
-  window._matches = matches;
-  return stats + table + unmGrid + btns;
+function markLoaded(zone, file) {
+  zone.classList.add('loaded');
+  zone.querySelector('.upload-icon').textContent = '✅';
+  zone.querySelector('.upload-title').textContent = file.name;
+  zone.querySelector('.upload-sub').textContent = `${(file.size/1024).toFixed(1)} KB · ready`;
+  zone.onclick = null;
+  checkReady();
 }
 
-function render() {
-  renderSteps();
-  const app = document.getElementById("app");
-  if (state.step === "upload") app.innerHTML = renderUpload();
-  else if (state.step === "config") app.innerHTML = renderConfig();
-  else if (state.step === "results") app.innerHTML = renderResults();
+function checkReady() {
+  const btn = document.getElementById('run-btn');
+  if (wcFile && invFile) btn.classList.add('ready'); else btn.classList.remove('ready');
 }
 
-// File handling
-window.triggerFile = (which) => document.getElementById("fi"+which).click();
-window.handleDrop = async (e, which) => {
-  e.preventDefault();
-  const file = e.dataTransfer.files[0];
-  if (!file) return;
+setupZone('zone-wc', 'input-wc', (f, zone) => { wcFile = f; markLoaded(zone, f); });
+setupZone('zone-inv', 'input-inv', (f, zone) => { invFile = f; markLoaded(zone, f); });
+
+function readFile(file) {
+  return new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onload = e => { try { res(XLSX.read(e.target.result, { type: 'array' })); } catch(err) { rej(err); } };
+    reader.onerror = rej;
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+async function runAnalysis() {
+  document.getElementById('run-btn').style.display = 'none';
+  document.getElementById('processing').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
   try {
-    const data = await parseFile(file);
-    if (which===1) setState({ sheet1: data, file1: file.name });
-    else setState({ sheet2: data, file2: file.name });
-  } catch { showError("Failed to parse file."); }
-};
-window.handleFileInput = async (e, which) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    const data = await parseFile(file);
-    if (which===1) setState({ sheet1: data, file1: file.name });
-    else setState({ sheet2: data, file2: file.name });
-  } catch { showError("Failed to parse file."); }
-};
-window.setState = setState;
-window.runMatching = runMatching;
-window.downloadCSV = downloadCSV;
+    // Load invoice — extract allowed client IDs from col D
+    const invWb = await readFile(invFile);
+    const invRaw = XLSX.utils.sheet_to_json(invWb.Sheets[invWb.SheetNames[0]], { header: 1 });
+    let invHeaderIdx = 0;
+    for (let i = 0; i < Math.min(invRaw.length, 5); i++) {
+      if (invRaw[i] && invRaw[i].some(c => String(c||'').toLowerCase().includes('client id'))) { invHeaderIdx = i; break; }
+    }
+    const invHeaders = invRaw[invHeaderIdx].map(h => String(h||'').trim().toLowerCase());
+    const colD = Math.max(invHeaders.findIndex(h => h.includes('client id')), 3);
+    // Column K = index 10 (0-based), or find by header name
+    // Use exact match for 'total bill amount' (col K=10) to avoid matching 'sum of total bill amount' (col C)
+    const colK = invHeaders.findIndex(h => h.trim() === 'total bill amount') >= 0
+      ? invHeaders.findIndex(h => h.trim() === 'total bill amount') : 10;
+    // Only flag clients who appear in the invoice AND have total bill > $0
+    const invoiceClientTotals = {};
+    for (let i = invHeaderIdx + 1; i < invRaw.length; i++) {
+      const r = invRaw[i];
+      if (!r || r[colD] == null || r[colD] === '') continue;
+      const id = String(r[colD]).trim().replace(/^0+/, '');
+      const amt = parseFloat(r[colK]) || 0;
+      invoiceClientTotals[id] = (invoiceClientTotals[id] || 0) + amt;
+    }
+    const invoiceIDs = new Set(Object.entries(invoiceClientTotals).filter(([,v]) => v > 0).map(([k]) => k));
 
-render();
+    // Load WC liability
+    const wcWb = await readFile(wcFile);
+    const wcRaw = XLSX.utils.sheet_to_json(wcWb.Sheets[wcWb.SheetNames[0]], { header: 1 });
+    let wcHeaderIdx = 0;
+    for (let i = 0; i < Math.min(wcRaw.length, 5); i++) {
+      if (wcRaw[i] && wcRaw[i].some(c => String(c||'').toLowerCase().includes('client id'))) { wcHeaderIdx = i; break; }
+    }
+    const wcHeaders = wcRaw[wcHeaderIdx].map(h => String(h||'').trim());
+    const col = name => wcHeaders.findIndex(h => h.toLowerCase().includes(name.toLowerCase()));
+    const iCID = col('Client ID'), iCName = col('Client Name'), iPol = col('Policy Name');
+    const iCode = col('Class Code'), iBill = col('Bill Amount'), iPrem = col('W/C Premium'), iBase = col('Basis Pay');
+
+    // First pass: identify clients who have ANY WA/OH/ND/WY class code row — skip them entirely
+    const monopolisticClients = new Set();
+    for (let i = wcHeaderIdx + 1; i < wcRaw.length; i++) {
+      const r = wcRaw[i];
+      if (!r || !r.some(c => c != null && c !== '')) continue;
+      const cid = String(r[iCID]||'').trim();
+      const code = String(r[iCode]||'').trim();
+      if (cid && code && EXCLUDE_STATES.some(s => code.startsWith(s))) monopolisticClients.add(cid.replace(/^0+/, ''));
+    }
+
+    const pivot = {};
+    for (let i = wcHeaderIdx + 1; i < wcRaw.length; i++) {
+      const r = wcRaw[i];
+      if (!r || !r.some(c => c != null && c !== '')) continue;
+      const cid = String(r[iCID]||'').trim(), cname = String(r[iCName]||'').trim();
+      const pol = String(r[iPol]||'').trim(), code = String(r[iCode]||'').trim();
+      if (!code || !cid) continue;
+      // Skip entire client if they have any monopolistic state employees
+      if (monopolisticClients.has(cid.replace(/^0+/, ''))) continue;
+      if (EXCLUDE_STATES.some(s => code.startsWith(s))) continue;
+      const key = `${cid}||${cname}||${pol}||${code}`;
+      if (!pivot[key]) pivot[key] = { Client_ID: cid, Client_Name: cname, Policy_Type: pol, WC_Class_Code: code, Total_Bill: 0, Total_Premium: 0, Total_Base_Pay: 0 };
+      pivot[key].Total_Bill += parseFloat(r[iBill])||0;
+      pivot[key].Total_Premium += parseFloat(r[iPrem])||0;
+      pivot[key].Total_Base_Pay += parseFloat(r[iBase])||0;
+    }
+
+    dataC = []; dataZ = [];
+    for (const row of Object.values(pivot)) {
+      if (!invoiceIDs.has(String(row.Client_ID).replace(/^0+/, ''))) continue;
+      const ratio = row.Total_Premium > 0 ? row.Total_Bill / row.Total_Premium : null;
+      row.WC_Ratio = ratio !== null ? Math.round(ratio * 10000) / 10000 : null;
+      row.Total_Bill = Math.round(row.Total_Bill * 100) / 100;
+      if (row.Policy_Type === 'Carveout' && row.Total_Bill > 0) dataC.push({ ...row, Issue_Type: 'Carveout client being billed' });
+      const isZurich = row.Policy_Type.toUpperCase().includes('ZURICH');
+      if (isZurich && row.Total_Base_Pay >= MIN_BASE_PAY) {
+        const zeroBill = row.Total_Bill === 0 && row.Total_Premium > 0;
+        const lowRatio = row.WC_Ratio !== null && row.WC_Ratio > 0 && row.WC_Ratio < ZURICH_THRESHOLD;
+        if (zeroBill || lowRatio) dataZ.push({ ...row, Issue_Type: 'Zurich ratio under 1.1' });
+      }
+    }
+    showResults();
+  } catch(err) {
+    alert('Error processing files: ' + err.message);
+    document.getElementById('run-btn').style.display = '';
+    document.getElementById('processing').style.display = 'none';
+  }
+}
+
+function showResults() {
+  document.getElementById('processing').style.display = 'none';
+  const res = document.getElementById('results');
+  res.style.display = 'block'; res.classList.add('fade-in');
+  document.getElementById('count-c').textContent = dataC.length;
+  document.getElementById('count-z').textContent = dataZ.length;
+  document.getElementById('footer-info').textContent = `${wcFile.name} + ${invFile.name}`;
+  const cC = new Set(dataC.map(r=>r.Client_ID)).size, zC = new Set(dataZ.map(r=>r.Client_ID)).size;
+  document.getElementById('summary-grid').innerHTML = `
+    <div class="card c1"><div class="card-label">Carveout flagged rows</div><div class="card-value">${dataC.length}</div><div class="card-sub">${cC} unique clients</div></div>
+    <div class="card c2"><div class="card-label">Zurich critical rows</div><div class="card-value">${dataZ.length}</div><div class="card-sub">${zC} unique clients</div></div>
+    <div class="card c3"><div class="card-label">Total carveout billing</div><div class="card-value">$${dataC.reduce((s,r)=>s+r.Total_Bill,0).toFixed(2)}</div><div class="card-sub">Should be $0.00</div></div>
+    <div class="card c4"><div class="card-label">Zero-bill Zurich rows</div><div class="card-value">${dataZ.filter(r=>r.Total_Bill===0).length}</div><div class="card-sub">Base pay ≥ $500</div></div>`;
+  renderC(); renderZ();
+}
+
+function getBadge(row, type) {
+  if (type==='c') return `<span class="badge badge-carveout">Carveout billed</span>`;
+  if (row.Total_Bill===0) return `<span class="badge badge-zero">Zero billing</span>`;
+  return `<span class="badge badge-critical">Ratio ${row.WC_Ratio?row.WC_Ratio.toFixed(4):'—'}</span>`;
+}
+
+function renderC() {
+  const q = document.getElementById('search-c').value.toLowerCase();
+  let d = dataC.filter(r=>!q||r.Client_ID.includes(q)||r.Client_Name.toLowerCase().includes(q)||r.WC_Class_Code.toLowerCase().includes(q));
+  d = applySort(d, sortStateC);
+  document.getElementById('rc-count').textContent = `${d.length} rows`;
+  document.getElementById('tbody-c').innerHTML = d.length ? d.map(r=>`<tr>
+    <td class="mono-cell">${r.Client_ID}</td><td class="name-cell" title="${r.Client_Name}">${r.Client_Name}</td>
+    <td class="mono-cell" style="font-size:11px">Carveout</td><td class="mono-cell">${r.WC_Class_Code}</td>
+    <td class="mono-cell" style="color:var(--orange);font-weight:500">$${r.Total_Bill.toFixed(2)}</td>
+    <td class="mono-cell">${r.WC_Ratio!==null?r.WC_Ratio.toFixed(4):'—'}</td>
+    <td>${getBadge(r,'c')}</td></tr>`).join('') :
+    `<tr><td colspan="7"><div class="empty-state"><div class="icon">✓</div>No matching rows</div></td></tr>`;
+}
+
+function renderZ() {
+  const q = document.getElementById('search-z').value.toLowerCase();
+  let d = dataZ.filter(r=>!q||r.Client_ID.includes(q)||r.Client_Name.toLowerCase().includes(q)||r.WC_Class_Code.toLowerCase().includes(q));
+  d = applySort(d, sortStateZ);
+  document.getElementById('rz-count').textContent = `${d.length} rows`;
+  document.getElementById('tbody-z').innerHTML = d.length ? d.map(r=>`<tr>
+    <td class="mono-cell">${r.Client_ID}</td><td class="name-cell" title="${r.Client_Name}">${r.Client_Name}</td>
+    <td class="mono-cell" style="font-size:11px">Zurich</td><td class="mono-cell">${r.WC_Class_Code}</td>
+    <td class="mono-cell">$${r.Total_Bill.toFixed(2)}</td>
+    <td class="mono-cell" style="${r.WC_Ratio===0?'color:var(--yellow)':r.WC_Ratio!==null&&r.WC_Ratio<1?'color:var(--orange)':''}">${r.WC_Ratio!==null?r.WC_Ratio.toFixed(4):'—'}</td>
+    <td>${getBadge(r,'z')}</td></tr>`).join('') :
+    `<tr><td colspan="7"><div class="empty-state"><div class="icon">✓</div>No matching rows</div></td></tr>`;
+}
+
+function applySort(d, state) {
+  return [...d].sort((a,b) => {
+    const av=a[state.col], bv=b[state.col];
+    if (av==null) return 1; if (bv==null) return -1;
+    return typeof av==='string' ? av.localeCompare(bv)*state.dir : (av-bv)*state.dir;
+  });
+}
+
+function sortC(col) { if(sortStateC.col===col) sortStateC.dir*=-1; else {sortStateC.col=col;sortStateC.dir=-1;} updateSortUI('panel-c',col,sortStateC.dir); renderC(); }
+function sortZ(col) { if(sortStateZ.col===col) sortStateZ.dir*=-1; else {sortStateZ.col=col;sortStateZ.dir=1;} updateSortUI('panel-z',col,sortStateZ.dir); renderZ(); }
+
+function updateSortUI(panelId, activeCol, dir) {
+  const map = {Client_ID:'client id',Client_Name:'client name',WC_Class_Code:'class code',Total_Bill:'total bill',WC_Ratio:'w/c ratio'};
+  document.querySelectorAll(`#${panelId} thead th`).forEach(th => {
+    th.classList.remove('sort-asc','sort-desc');
+    const label = th.textContent.replace(/[↑↓↕]/g,'').trim().toLowerCase();
+    if (label===map[activeCol]) th.classList.add(dir===1?'sort-asc':'sort-desc');
+  });
+}
+
+function switchTab(t) {
+  document.getElementById('tab-c').classList.toggle('active',t==='c');
+  document.getElementById('tab-z').classList.toggle('active',t==='z');
+  document.getElementById('panel-c').classList.toggle('active',t==='c');
+  document.getElementById('panel-z').classList.toggle('active',t==='z');
+}
+
+function exportCSV(type) {
+  const data = type==='c' ? dataC : dataZ;
+  const q = document.getElementById(`search-${type}`).value.toLowerCase();
+  const filtered = data.filter(r=>!q||r.Client_ID.includes(q)||r.Client_Name.toLowerCase().includes(q)||r.WC_Class_Code.toLowerCase().includes(q));
+  const hdr = 'Client ID,Client Name,Policy Type,WC Class Code,Total Bill,WC Ratio,Issue Type';
+  const rows = filtered.map(r=>`${r.Client_ID},"${r.Client_Name}",${r.Policy_Type},${r.WC_Class_Code},${r.Total_Bill.toFixed(2)},${r.WC_Ratio!==null?r.WC_Ratio.toFixed(4):''},${r.Issue_Type}`);
+  const blob = new Blob([hdr+'\n'+rows.join('\n')], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `wc_flags_issue${type==='c'?1:2}_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+}
 </script>
 </body>
 </html>
